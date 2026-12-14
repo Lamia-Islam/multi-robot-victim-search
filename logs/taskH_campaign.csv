@@ -1,0 +1,22 @@
+run_id,mode,world,seed,time_to_first_victim,time_to_all_victims,victims_found,false_confirmations,coverage_pct_at_300s,coverage_pct_final,path_overlap_ratio,victim_localisation_error_m,exploration_complete,sim_time_to_complete,mean_rtf,stagnation_warnings,aborted,abort_reason
+M1_seed1,M1,debris,1,,,0,0,22.88,22.88,0.2113,,False,,0.1772,19,False,
+M1_seed2,M1,debris,2,201.50,,1,0,35.72,35.72,0.0700,0.580,False,,0.1876,0,False,
+M1_seed3,M1,debris,3,,,0,0,31.76,31.76,0.0865,,False,,0.1945,1,False,
+M1_seed4,M1,debris,4,41.00,,2,0,38.08,38.08,0.2114,0.246,False,,0.2023,0,False,
+M1_seed5,M1,debris,5,68.50,,2,0,31.62,31.62,0.0935,0.143,False,,0.1995,21,False,
+M1_seed6,M1,debris,6,,,0,0,31.28,31.28,0.2568,,False,,0.2106,13,False,
+M1_seed7,M1,debris,7,,,0,0,16.30,16.30,0.0392,,False,,0.0417,0,True,startup gate failed: sim_time only reached 29.1s of 30s required within 180s wall
+M1_seed7,M1,debris,7,,,0,0,0.0,0.0,0.0,,False,,0.0,0,True,pilot supervisor: run_trial.py itself unresponsive past the outer 5160s backstop (its own watchdog should have fired well before this and did not)
+M1_seed7_retry2,M1,debris,7,117.54,,1,0,32.11,32.11,0.0442,0.055,False,,0.3524,35,False,
+M1_seed8,M1,debris,8,,,0,0,0.00,0.00,0.0000,,False,,0.1320,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+M1_seed8_retry2,M1,debris,8,79.01,,1,0,31.02,31.02,0.0538,0.550,False,,0.3580,48,False,
+B2_seed1,B2,debris,1,131.50,,1,0,39.86,39.86,0.2727,0.095,False,,0.4431,4,False,
+B2_seed2,B2,debris,2,,,0,0,17.80,17.80,0.1556,,False,,0.0035,0,True,startup gate failed: sim_time only reached 18.8s of 30s required within 180s wall
+B2_seed2_retry2,B2,debris,2,,,0,1,33.84,33.84,0.1538,,False,,0.3779,51,False,
+B2_seed3,B2,debris,3,193.50,,1,0,35.17,35.17,0.1842,0.045,False,,0.3619,0,False,
+B2_seed4,B2,debris,4,35.51,,2,0,42.17,42.17,0.3554,0.275,False,,0.3059,0,False,
+B2_seed5,B2,debris,5,116.00,,2,0,30.87,30.87,0.1825,0.251,False,,0.3480,0,False,
+B2_seed6,B2,debris,6,,,0,0,0.00,0.00,0.0000,,False,,0.3998,0,True,startup gate failed: robot TF(s) never connected to world
+B2_seed6_retry2,B2,debris,6,166.01,,1,0,33.26,33.26,0.1552,0.219,False,,0.3122,0,False,
+B2_seed7,B2,debris,7,46.00,,1,0,50.11,50.11,0.2050,0.256,False,,0.2889,0,False,
+B2_seed8,B2,debris,8,165.01,,1,1,38.54,38.54,0.1471,0.214,False,,0.3343,0,False,

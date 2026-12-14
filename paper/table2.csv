@@ -1,0 +1,42 @@
+campaign,n,cap_s,comparison,metric,M1_mean,M1_std,M1_n,baseline_mean,baseline_std,baseline_n,paired_n,raw_p,holm_p,family_size,seed,diff_M1_minus_B2,sign
+taskH,8,240,M1 vs B2,coverage_pct_final,31.809,4.398,8,37.977,6.169,8,8,0.0391,0.1953,5,,,
+taskH,8,240,M1 vs B2,victims_found,0.875,0.835,8,1.125,0.641,8,8,0.3750,1.0000,5,,,
+taskH,8,240,M1 vs B2,time_to_first_victim,101.510,62.274,5,121.933,60.939,7,4,0.8750,1.0000,5,,,
+taskH,8,240,M1 vs B2,stagnation_warnings,17.125,17.545,8,6.875,17.884,8,8,0.2969,1.0000,5,,,
+taskH,8,240,M1 vs B2,reassignment_events_total,119.125,0.354,8,119.125,1.642,8,8,1.0000,1.0000,5,,,
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,1,-16.980,-
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,2,+1.880,+
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,3,-3.410,-
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,4,-4.090,-
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,5,+0.750,+
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,6,-1.980,-
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,7,-18.000,-
+taskH,,240,M1 vs B2 (per-seed),coverage_pct_final,,,,,,,,,,,8,-7.520,-
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,1,-1.000,-
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,2,+1.000,+
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,3,-1.000,-
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,4,+0.000,0
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,5,+0.000,0
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,6,-1.000,-
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,7,+0.000,0
+taskH,,240,M1 vs B2 (per-seed),victims_found,,,,,,,,,,,8,+0.000,0
+taskH,,240,M1 vs B2 (per-seed),time_to_first_victim,,,,,,,,,,,4,+5.490,+
+taskH,,240,M1 vs B2 (per-seed),time_to_first_victim,,,,,,,,,,,5,-47.500,-
+taskH,,240,M1 vs B2 (per-seed),time_to_first_victim,,,,,,,,,,,7,+71.540,+
+taskH,,240,M1 vs B2 (per-seed),time_to_first_victim,,,,,,,,,,,8,-86.000,-
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,1,+15.000,+
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,2,-51.000,-
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,3,+1.000,+
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,4,+0.000,0
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,5,+21.000,+
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,6,+13.000,+
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,7,+35.000,+
+taskH,,240,M1 vs B2 (per-seed),stagnation_warnings,,,,,,,,,,,8,+48.000,+
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,1,-1,-
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,2,2,+
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,3,0,0
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,4,0,0
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,5,0,0
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,6,-3,-
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,7,-1,-
+taskH,,240,M1 vs B2 (per-seed),reassignment_events_total,,,,,,,,,,,8,3,+

@@ -1,0 +1,25 @@
+run_id,mode,world,seed,time_to_first_victim,time_to_all_victims,victims_found,false_confirmations,coverage_pct_at_300s,coverage_pct_final,path_overlap_ratio,victim_localisation_error_m,exploration_complete,sim_time_to_complete,mean_rtf,stagnation_warnings,aborted,abort_reason
+M1_seed1,M1,sparse,1,,,0,0,17.69,17.69,0.0556,,False,,0.1345,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+M1_seed1_retry2,M1,sparse,1,,,0,0,27.62,27.62,0.0588,,False,,0.1568,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+M1_seed1_retry3,M1,sparse,1,184.01,,1,0,46.76,46.76,0.0583,0.178,False,,0.1870,0,False,
+M1_seed2,M1,sparse,2,61.49,,1,0,50.72,50.72,0.0000,0.546,False,,0.2051,0,False,
+M1_seed3,M1,sparse,3,31.50,,1,0,36.78,36.78,0.2135,0.245,False,,0.1700,25,False,
+M1_seed4,M1,sparse,4,128.51,,1,0,53.38,53.38,0.3047,0.323,False,,0.1740,0,False,
+M1_seed5,M1,sparse,5,98.00,,1,0,62.58,62.58,0.1923,0.302,False,,0.1763,0,False,
+B2_seed1,B2,sparse,1,31.50,,2,0,40.14,40.14,0.0449,0.234,False,,0.2057,6,False,
+B2_seed2,B2,sparse,2,54.51,,2,0,47.63,47.63,0.0417,0.266,False,,0.2259,8,False,
+B2_seed3,B2,sparse,3,36.01,,2,0,30.74,30.74,0.0408,0.215,False,,0.2582,41,False,
+B2_seed4,B2,sparse,4,37.50,,1,0,25.19,25.19,0.0641,0.529,False,,0.2273,58,False,
+B2_seed5,B2,sparse,5,42.50,,2,0,43.90,43.90,0.0549,0.246,False,,0.3773,57,False,
+B1_seed1,B1,sparse,1,87.00,,1,0,31.17,31.17,0.0849,0.273,False,,0.1619,23,False,
+B1_seed2,B1,sparse,2,47.52,,2,0,40.19,40.19,0.0198,0.333,False,,0.3393,72,False,
+B1_seed3,B1,sparse,3,,,0,0,0.00,0.00,0.0000,,False,,0.0979,0,True,startup gate failed: sim_time only reached 17.7s of 30s required within 180s wall
+B1_seed3_retry2,B1,sparse,3,138.50,,2,0,51.53,51.53,0.0397,0.113,False,,0.3551,0,False,
+B1_seed4,B1,sparse,4,,,0,0,27.73,27.73,0.2872,,False,,0.4443,0,False,
+B1_seed5,B1,sparse,5,55.01,,2,0,51.73,51.73,0.0377,0.192,False,,0.3413,12,False,
+B3_seed1,B3,sparse,1,,,0,0,30.31,30.31,0.0690,,False,,0.3646,53,False,
+B3_seed2,B3,sparse,2,,,0,0,21.82,21.82,0.2051,,False,,0.2170,65,False,
+B3_seed3,B3,sparse,3,,,0,0,1.49,1.49,0.0000,,False,,0.0338,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+B3_seed3_retry2,B3,sparse,3,,,0,0,26.38,26.38,0.3125,,False,,0.3489,47,False,
+B3_seed4,B3,sparse,4,,,0,0,27.63,27.63,0.2391,,False,,0.3528,75,False,
+B3_seed5,B3,sparse,5,,,0,1,24.60,24.60,0.2000,,False,,0.3120,33,False,

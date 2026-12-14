@@ -1,0 +1,25 @@
+run_id,mode,world,seed,time_to_first_victim,time_to_all_victims,victims_found,false_confirmations,coverage_pct_at_300s,coverage_pct_final,path_overlap_ratio,victim_localisation_error_m,exploration_complete,sim_time_to_complete,mean_rtf,stagnation_warnings,aborted,abort_reason
+M1_seed1,M1,sparse,1,,,0,0,1.50,1.50,0.0000,,False,,0.0064,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+M1_seed1_retry2,M1,sparse,1,88.53,,2,0,45.81,46.05,0.3007,0.157,False,,0.1833,0,False,
+M1_seed2,M1,sparse,2,83.50,,2,0,53.95,54.87,0.0311,0.159,False,,0.1819,0,False,
+M1_seed3,M1,sparse,3,,,0,0,20.90,20.90,0.0196,,False,,0.1474,0,True,startup gate failed: sim_time only reached 26.7s of 30s required within 180s wall
+M1_seed3_retry2,M1,sparse,3,87.50,,1,0,32.64,32.44,0.2313,0.208,False,,0.2368,2,False,
+M1_seed4,M1,sparse,4,227.58,,1,0,43.80,43.72,0.3898,0.202,False,,0.0067,41,False,
+M1_seed5,M1,sparse,5,47.02,,2,0,46.97,50.61,0.0375,0.354,False,,0.3760,17,False,
+M1_seed6,M1,sparse,6,54.01,,2,0,51.97,52.84,0.0068,0.244,False,,0.3341,33,False,
+M1_seed7,M1,sparse,7,325.54,,1,0,29.48,28.82,0.3778,0.222,False,,0.3248,10,False,
+M1_seed8,M1,sparse,8,223.03,,1,0,40.83,42.60,0.2786,0.315,False,,0.2800,12,False,
+M1_seed9,M1,sparse,9,,,0,0,33.00,32.37,0.0171,,False,,0.2442,2,False,
+M1_seed10,M1,sparse,10,52.01,,1,2,45.07,50.80,0.0658,0.008,False,,0.3292,19,False,
+B2_seed1,B2,sparse,1,,,0,0,0.00,0.00,0.0000,,False,,0.3909,0,True,startup gate failed: robot TF(s) never connected to world
+B2_seed1_retry2,B2,sparse,1,42.50,,3,0,45.91,45.44,0.3086,0.243,False,,0.3094,74,False,
+B2_seed2,B2,sparse,2,135.50,,3,0,39.79,47.31,0.1905,0.282,False,,0.2892,21,False,
+B2_seed3,B2,sparse,3,243.01,,1,0,36.26,34.40,0.1538,0.326,False,,0.2721,19,False,
+B2_seed4,B2,sparse,4,59.01,,1,0,50.88,50.47,0.0231,0.232,False,,0.2706,25,False,
+B2_seed5,B2,sparse,5,37.00,,2,0,37.93,37.84,0.1856,0.184,False,,0.2393,1,False,
+B2_seed6,B2,sparse,6,32.50,,2,1,36.75,36.91,0.3926,0.163,False,,0.2082,17,False,
+B2_seed7,B2,sparse,7,29.51,,1,0,31.93,31.78,0.1720,0.071,False,,0.1457,8,False,
+B2_seed8,B2,sparse,8,40.00,,2,0,51.59,62.37,0.0875,0.322,False,,0.0505,19,False,
+B2_seed9,B2,sparse,9,,,0,0,1.49,1.49,0.0000,,False,,0.0002,0,True,startup gate failed: sim_time only reached 4.9s of 30s required within 180s wall
+B2_seed9_retry2,B2,sparse,9,96.52,,1,0,52.38,55.50,0.2403,0.242,False,,0.2222,27,False,
+B2_seed10,B2,sparse,10,79.01,,2,0,53.67,54.56,0.0920,0.075,False,,0.2527,20,False,

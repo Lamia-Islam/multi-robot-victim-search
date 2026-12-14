@@ -1,0 +1,12 @@
+run_id,mode,world,seed,time_to_first_victim,time_to_all_victims,victims_found,false_confirmations,coverage_pct_at_300s,coverage_pct_final,path_overlap_ratio,victim_localisation_error_m,exploration_complete,sim_time_to_complete,mean_rtf,stagnation_warnings,aborted,abort_reason
+M1_seed1,M1,debris,1,,,0,0,13.39,13.39,0.1389,,False,,0.1385,0,True,startup gate failed: sim_time only reached 25.2s of 30s required within 180s wall
+M1_seed1_retry2,M1,debris,1,,,0,0,0.00,0.00,0.0000,,False,,0.1557,0,True,startup gate failed: sim_time only reached 28.2s of 30s required within 180s wall
+M1_seed1_retry3,M1,debris,1,,,0,0,17.06,17.06,0.0000,,False,,0.1294,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+M1_seed1_retry4,M1,debris,1,,,0,0,23.34,23.34,0.0444,,False,,0.1349,0,True,startup gate failed: sim_time only reached 24.5s of 30s required within 180s wall
+M1_seed2,M1,debris,2,,,0,1,28.74,28.74,0.5800,,False,,0.1836,17,False,
+M1_seed3,M1,debris,3,133.51,,1,0,31.75,31.75,0.2182,0.335,False,,0.2233,10,False,
+M1_seed4,M1,debris,4,87.52,,2,0,29.01,29.01,0.2613,0.128,False,,0.2115,0,False,
+M1_seed5,M1,debris,5,44.01,,1,1,36.09,36.09,0.0849,0.328,False,,0.0125,0,False,
+M1_seed6,M1,debris,6,111.56,,2,0,30.86,30.86,0.0764,0.312,False,,0.2896,0,False,
+M1_seed7,M1,debris,7,146.01,,4,0,49.05,49.05,0.1657,0.169,False,,0.3658,0,False,
+M1_seed8,M1,debris,8,60.00,,1,0,39.55,39.55,0.3419,0.221,False,,0.0726,18,False,

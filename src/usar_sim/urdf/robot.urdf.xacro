@@ -1,0 +1,195 @@
+<?xml version="1.0"?>
+<robot name="usar_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- robot_name is the ROS namespace this robot will be spawned under (/r0, /r1, /r2).
+       Kept as an arg now so step 2 (3 namespaced robots) reuses this file unchanged. -->
+  <xacro:arg name="robot_name" default="r0"/>
+  <xacro:property name="robot_name" value="$(arg robot_name)"/>
+
+  <!-- ~0.25 m footprint -->
+  <xacro:property name="base_radius" value="0.125"/>
+  <xacro:property name="base_height" value="0.08"/>
+  <xacro:property name="base_mass" value="1.5"/>
+
+  <xacro:property name="wheel_radius" value="0.033"/>
+  <xacro:property name="wheel_width" value="0.02"/>
+  <xacro:property name="wheel_mass" value="0.05"/>
+  <xacro:property name="wheel_separation" value="0.20"/>
+  <xacro:property name="wheel_x_offset" value="0.0"/>
+
+  <xacro:property name="caster_radius" value="0.015"/>
+
+  <xacro:property name="lidar_radius" value="0.035"/>
+  <xacro:property name="lidar_height" value="0.03"/>
+
+  <material name="grey"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+  <material name="red"><color rgba="0.8 0.1 0.1 1"/></material>
+
+  <!-- Link names carry the ${robot_name} prefix so TF frames don't collide once
+       three robots are spawned into the same tree (r0/base_link, r1/base_link, ...).
+       Joint names are left unprefixed: they're scoped to this model in Gazebo already
+       and are not published as TF frames. -->
+  <link name="${robot_name}/base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="${robot_name}/base_footprint"/>
+    <child link="${robot_name}/base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="${robot_name}/base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${base_radius}" length="${base_height}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${base_radius}" length="${base_height}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${base_mass}"/>
+      <inertia ixx="0.0042" ixy="0.0" ixz="0.0" iyy="0.0042" iyz="0.0" izz="0.0078"/>
+    </inertial>
+  </link>
+
+  <xacro:macro name="wheel" params="side y_reflect">
+    <link name="${robot_name}/${side}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="0.00002" ixy="0.0" ixz="0.0" iyy="0.00002" iyz="0.0" izz="0.00003"/>
+      </inertial>
+    </link>
+
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="${robot_name}/base_link"/>
+      <child link="${robot_name}/${side}_wheel_link"/>
+      <origin xyz="${wheel_x_offset} ${y_reflect * wheel_separation / 2} ${-base_height/2}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:wheel side="left" y_reflect="1"/>
+  <xacro:wheel side="right" y_reflect="-1"/>
+
+  <link name="${robot_name}/caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="0.000002" ixy="0.0" ixz="0.0" iyy="0.000002" iyz="0.0" izz="0.000002"/>
+    </inertial>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <parent link="${robot_name}/base_link"/>
+    <child link="${robot_name}/caster_link"/>
+    <origin xyz="${base_radius - caster_radius - 0.01} 0 ${-base_height/2 - wheel_radius + caster_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="${robot_name}/lidar_link">
+    <visual>
+      <geometry><cylinder radius="${lidar_radius}" length="${lidar_height}"/></geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="${lidar_radius}" length="${lidar_height}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="${robot_name}/base_link"/>
+    <child link="${robot_name}/lidar_link"/>
+    <origin xyz="0 0 ${base_height/2 + lidar_height/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Gazebo Fortress plugins -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <odom_publish_frequency>30</odom_publish_frequency>
+      <topic>${robot_name}/cmd_vel</topic>
+      <odom_topic>${robot_name}/odom</odom_topic>
+      <tf_topic>${robot_name}/tf</tf_topic>
+      <frame_id>${robot_name}/odom</frame_id>
+      <child_frame_id>${robot_name}/base_footprint</child_frame_id>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>${robot_name}/joint_states</topic>
+    </plugin>
+
+    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>false</publish_link_pose>
+      <publish_sensor_pose>false</publish_sensor_pose>
+      <publish_collision_pose>false</publish_collision_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_nested_model_pose>false</publish_nested_model_pose>
+      <use_pose_vector_msg>false</use_pose_vector_msg>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="${robot_name}/lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>${robot_name}/scan</topic>
+      <gz_frame_id>${robot_name}/lidar_link</gz_frame_id>
+      <!-- 5 Hz, not 10: pointless resolution for a 0.4 m/s robot, and it's
+           the direct input rate to slam_toolbox's TF message filter queue. -->
+      <update_rate>5</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>180</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.08</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="${robot_name}/base_link">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+  <gazebo reference="${robot_name}/caster_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,37 @@
+run_id,mode,world,seed,time_to_first_victim,time_to_all_victims,victims_found,false_confirmations,coverage_pct_at_300s,coverage_pct_final,path_overlap_ratio,victim_localisation_error_m,exploration_complete,sim_time_to_complete,mean_rtf,stagnation_warnings,aborted,abort_reason
+M1_seed1,M1,sparse,1,2.01,,2,0,18.03,18.03,0.0732,0.261,False,,0.0006,0,True,startup gate failed: sim_time only reached 24.3s of 30s required within 180s wall
+M1_seed1_retry2,M1,sparse,1,2.01,,2,0,39.99,39.99,0.0275,0.168,False,,0.1888,0,False,
+M1_seed2,M1,sparse,2,1.50,163.00,5,0,36.60,36.60,0.0154,0.300,False,,0.1818,0,False,
+M1_seed3,M1,sparse,3,1.51,,2,0,17.04,17.04,0.1613,0.239,False,,0.2227,77,False,
+M1_seed3_retry2,M1,sparse,3,2.50,,2,0,0.00,0.00,0.0000,0.184,False,,0.2152,0,False,
+M1_seed3_retry3,M1,sparse,3,1.50,,3,0,24.36,24.36,0.1047,0.257,False,,0.1585,0,False,
+M1_seed4,M1,sparse,4,1.51,,2,0,24.55,24.55,0.0294,0.238,False,,0.1834,0,False,
+M1_seed5,M1,sparse,5,1.51,,3,1,39.37,39.37,0.0385,0.284,False,,0.2247,33,False,
+M1_seed5_retry2,M1,sparse,5,2.01,,2,0,14.13,14.13,0.2000,0.193,False,,0.0784,75,False,
+M1_seed5_retry3,M1,sparse,5,2.01,,3,1,36.60,36.60,0.1078,0.339,False,,0.2301,19,False,
+M1_seed5_retry4,M1,sparse,5,1.50,,4,0,43.24,43.24,0.1698,0.266,False,,0.2415,13,False,
+B1_seed1,B1,sparse,1,2.04,,3,0,35.92,35.92,0.1043,0.381,False,,0.2536,0,False,
+B1_seed2,B1,sparse,2,,,0,0,0.00,0.00,0.0000,,False,,0.0058,0,True,watchdog: startup gate not satisfied within 180s (sim time never reached 30s progress with all 3 robot TFs present)
+B1_seed2_retry2,B1,sparse,2,1.50,,4,0,51.02,51.02,0.0198,0.274,False,,0.2498,9,False,
+B1_seed2_retry3,B1,sparse,2,1.51,,4,0,53.02,53.02,0.0221,0.310,False,,0.2528,0,False,
+B1_seed3,B1,sparse,3,1.52,,2,0,31.36,31.36,0.1919,0.232,False,,0.1367,1,False,
+B1_seed3_retry2,B1,sparse,3,1.52,,2,0,43.23,43.23,0.4177,0.239,False,,0.3219,6,False,
+B1_seed3_retry3,B1,sparse,3,1.51,178.00,5,0,54.54,54.54,0.2336,0.268,False,,0.5209,2,False,
+B1_seed3_retry4,B1,sparse,3,1.51,,3,0,36.70,36.70,0.1148,0.245,False,,0.3965,0,False,
+B1_seed4,B1,sparse,4,1.50,158.51,5,0,55.85,55.85,0.0800,0.319,False,,0.3665,11,False,
+B1_seed5,B1,sparse,5,,,0,0,0.00,0.00,0.0000,,False,,0.0000,0,True,startup gate failed: sim_time only reached 0.0s of 30s required within 180s wall
+B1_seed5_retry2,B1,sparse,5,2.01,,3,1,41.64,41.64,0.1935,0.259,False,,0.2391,4,False,
+B2_seed1,B2,sparse,1,2.01,,3,0,34.08,34.08,0.3739,0.391,False,,0.2518,0,False,
+B2_seed2,B2,sparse,2,1.50,,3,0,42.36,42.36,0.1029,0.414,False,,0.4485,4,False,
+B2_seed3,B2,sparse,3,1.50,,2,0,1.59,1.59,0.0000,0.262,False,,0.0592,0,True,startup gate failed: sim_time only reached 10.7s of 30s required within 180s wall
+B2_seed3,B2,sparse,3,,,0,0,0.0,0.0,0.0,,False,,0.0,0,True,pilot supervisor: run_trial.py itself unresponsive past the outer 5160s backstop (its own watchdog should have fired well before this and did not)
+B2_seed3_retry2,B2,sparse,3,1.50,229.51,5,0,42.87,42.87,0.0155,0.288,False,,0.2426,19,False,
+B2_seed4,B2,sparse,4,1.52,195.00,5,0,44.62,44.62,0.0598,0.382,False,,0.2616,7,False,
+B2_seed5,B2,sparse,5,2.01,,2,0,36.59,36.59,0.4231,0.307,False,,0.2601,0,False,
+B3_seed1,B3,sparse,1,2.01,,2,0,5.67,5.67,0.3333,0.308,False,,0.3325,98,False,
+B3_seed1_retry2,B3,sparse,1,1.01,,2,0,5.09,5.09,0.1905,0.353,False,,0.2931,97,False,
+B3_seed1_retry3,B3,sparse,1,1.01,,2,1,34.39,34.39,0.4545,0.353,False,,0.3128,15,False,
+B3_seed2,B3,sparse,2,1.50,,2,0,16.90,16.90,0.0645,0.321,False,,0.4008,81,False,
+B3_seed3,B3,sparse,3,1.50,,2,0,44.69,44.69,0.0000,0.239,False,,0.0325,35,False,
+B3_seed4,B3,sparse,4,2.01,,2,0,36.40,36.40,0.1455,0.312,False,,0.0085,19,False,
+B3_seed5,B3,sparse,5,1.50,,2,0,35.76,35.76,0.0678,0.230,False,,0.2944,42,False,

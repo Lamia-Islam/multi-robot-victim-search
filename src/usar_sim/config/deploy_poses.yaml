@@ -1,0 +1,39 @@
+# Common staging point deploy poses for the 3 robots.
+# Robots deploy from a known common staging point (assumption map_merge_node
+# depends on for merging with known initial poses) -- 1.5 m apart along the
+# south wall, facing north (+y) into the 12x12 m arena.
+# This file is the single source of truth for initial poses: spawn_three_robots.launch.py
+# reads it to place robots in Gazebo, and map_merge_node reads it to seed known
+# initial transforms for merging the three SLAM maps. Do not hardcode poses elsewhere.
+#
+# 08-19: arena shrunk from 20x20 m to 12x12 m (user direction, coverage
+# fallback). First attempt scaled spacing/clearance down to 0.9 m/0.9 m
+# (0.6x the original) along with everything else -- confirmed live to
+# deterministically deadlock exploration (0 frontiers found from the very
+# first replan cycle, on 17/17 runs across all 4 modes/5 seeds, coverage
+# frozen at ~1.44%): most likely the tighter spacing let each robot's own
+# inflated footprint plus its two immediate neighbors' inflated footprints
+# plus the nearer wall collectively swallow nearly all locally-visible free
+# space before any frontier boundary could form. Reverted spacing/clearance
+# to the ORIGINAL absolute 1.5 m values (not scaled) -- these were already
+# empirically validated safe in the 20x20 m world (cross-robot
+# self-detection hypothesis explicitly tested and refuted at 1.5 m). Only
+# the y offset changes here, to sit 1.5 m off the new south wall (was
+# -8.5 off a wall at -10; now -4.5 off a wall at -6, same 1.5 m gap).
+
+robots:
+  r0:
+    x: -1.5
+    y: -4.5
+    z: 0.05
+    yaw: 1.5707963267948966   # pi/2, facing +y
+  r1:
+    x: 0.0
+    y: -4.5
+    z: 0.05
+    yaw: 1.5707963267948966
+  r2:
+    x: 1.5
+    y: -4.5
+    z: 0.05
+    yaw: 1.5707963267948966

@@ -1,0 +1,71 @@
+# Ground-truth victim positions, world frame (meters). Single source of
+# truth: victim_sensor_node reads this to know where the real victims are,
+# the SDF markers in usar_world.sdf are placed at these same coordinates
+# (kept in sync by hand) purely for video legibility, and analyze.py reads
+# it to score victim_localisation_error_m against the true positions.
+#
+# ============================ 08-25: 10 VICTIMS ============================
+# Raised from 5 to 10 (user direction). Rationale for the record: with 5
+# victims and R_det=2.0 m the prior field V was near-zero for most of each
+# run, so the victim-prior term under test was barely active -- the
+# comparison was measuring a term that spent most of the run at zero.
+#
+# PLACEMENT RULE (fixed, applied once, frozen before any run of the 08-25
+# campaign; NOT adjusted after seeing any result):
+#
+#   The seven debris slabs added to usar_world.sdf on 08-25 divide the free
+#   space into ten distinct regions -- rooms, doorways and corridor
+#   segments. Place exactly one victim per region. Within a region, consider
+#   every cell that is
+#     (a) reachable from the deploy staging point (BFS over the
+#         robot-radius-inflated true occupancy grid),
+#     (b) at least 0.35 m clear of any obstacle, and
+#     (c) out of line of sight of ALL THREE deploy poses,
+#   and choose the candidate closest to that region's geometric centre,
+#   breaking ties by lower row then lower column. No randomness and no
+#   feedback from results anywhere in the rule.
+#
+# Condition (c) is the important one: it prevents the near-instant
+# detections that made time_to_first_victim non-discriminating in the taskD
+# pilot (t_first was ~1.5-2 s flat across all four modes before the 08-21
+# re-placement). Every victim below is 4.47-9.93 m from the nearest deploy
+# pose (mean 6.95 m) and none is visible from any of them.
+#
+# The two band-1 doorways (x -3.0..-1.6 and x 1.6..3.0 at y -3.2..-1.8) were
+# considered as regions and rejected by the rule: both are direct sightlines
+# north from the staging band, so no cell in either satisfies (c). The west
+# and east halves of lateral corridor 1 were used instead. This is recorded
+# so the region list is reproducible rather than looking hand-picked.
+#
+# Regenerate/verify with: python3 scripts/verify_world.py
+victims:
+  - id: v0          # west lateral corridor 1
+    x: -4.47
+    y: -1.12
+  - id: v1          # east lateral corridor 1
+    x: 4.43
+    y: -1.12
+  - id: v2          # central gap, debris band 2
+    x: -1.77
+    y: 0.48
+  - id: v3          # east room, debris band 2
+    x: 4.28
+    y: 0.43
+  - id: v4          # west lateral corridor 2
+    x: -4.47
+    y: 2.08
+  - id: v5          # east lateral corridor 2
+    x: 5.03
+    y: 1.78
+  - id: v6          # west room, debris band 3
+    x: -4.78
+    y: 3.58
+  - id: v7          # central gap, debris band 3
+    x: 0.28
+    y: 3.58
+  - id: v8          # east room, debris band 3
+    x: 4.78
+    y: 3.78
+  - id: v9          # north corridor, west end
+    x: -3.98
+    y: 5.18
