@@ -100,6 +100,10 @@ def generate_launch_description():
         }],
     )
 
+    # Weight of the victim prior. mode:=S1 c:=0.0 is search-aware allocation
+    # without the prior.
+    c = LaunchConfiguration('c')
+    declare_c = DeclareLaunchArgument('c', default_value='0.8')
     mode = LaunchConfiguration('mode')
     declare_mode = DeclareLaunchArgument('mode', default_value='M1')
     profile = LaunchConfiguration('profile')
@@ -130,7 +134,7 @@ def generate_launch_description():
             # 08-20: was 2.0 -- see coordinator_node.py's declare_parameter('c', ...)
             # comment. Confirmed live to cause M1 robots to orbit near-staging
             # victims instead of exploring; must be kept in sync with that default.
-            'c': 0.8,
+            'c': ParameterValue(c, value_type=float),
             'd': 0.5,
             'robot_names': ROBOT_NAMES,
             'replan_period_sec': 2.0,
@@ -143,7 +147,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription(
-        [declare_mode, declare_seed, declare_profile, declare_fp_rate,
+        [declare_c, declare_mode, declare_seed, declare_profile, declare_fp_rate,
          declare_suppression_mode, declare_kernel_mode, mapping, controllers,
          *victim_sensors, victim_prior, coordinator]
     )

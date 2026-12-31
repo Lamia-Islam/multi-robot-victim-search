@@ -112,6 +112,55 @@ def geodesic_kernel_window(planner, x, y, sigma, amplitude, res, ox, oy, shape,
                 kernel[i, j] = amplitude * math.exp(-(d * d) / (2.0 * sigma ** 2))
     return r0, r1, c0, c1, kernel
 
+
+def reachable_kernel_window(planner, x, y, sigma, amplitude, res, ox, oy, shape,
+                            max_dist_mult=3.0, blocked_search_radius_m=0.5):
+    """Corrected geodesic kernel ('geodesic_los').
+
+    'geodesic' has two defects that this removes:
+      1. It inherits the route planner's 4x penalty on UNKNOWN cells, so
+         belief collapses there even with no obstacle anywhere. The
+         coordinator reads the prior ONLY on unknown cells, so in practice
+         that kernel switches the victim term off.
+      2. Eight-connected distance overestimates by up to 8%.
+    Here distance is exact Euclidean where the straight line is free, and
+    path length in plain metres where an obstacle forces a detour. With no
+    obstacles it equals the Euclidean kernel exactly.
+    """
+    h, w = shape
+    bound = max_dist_mult * sigma
+    n = max(1, int(math.ceil(bound / res)))
+    cr, cc = int(math.floor((y - oy) / res)), int(math.floor((x - ox) / res))
+    r0, r1 = max(0, cr - n), min(h, cr + n + 1)
+    c0, c1 = max(0, cc - n), min(w, cc + n + 1)
+    kernel = np.zeros((max(0, r1 - r0), max(0, c1 - c0)))
+    if not kernel.size:
+        return r0, r1, c0, c1, kernel
+    # 1.09: grid distance runs up to 8.3% long, so search slightly further
+    # than the bound or cells near the rim would be missed.
+    field = planner.wavefront((x, y), max_dist=1.09 * bound + res,
+                              blocked_start_search_radius_m=blocked_search_radius_m,
+                              unknown_cost_mult=1.0)
+    if field is None:
+        return r0, r1, c0, c1, kernel
+    for i in range(r1 - r0):
+        wy = oy + (r0 + i + 0.5) * res
+        for j in range(c1 - c0):
+            wx = ox + (c0 + j + 0.5) * res
+            path = planner.cost_at(field, (wx, wy))
+            if not math.isfinite(path):
+                continue
+            straight = math.hypot(wx - x, wy - y)
+            if planner.line_is_free(x, y, wx, wy):
+                path = straight
+            elif path > bound:
+                continue
+            kernel[i, j] = amplitude * math.exp(-max(path, straight) ** 2 / (2.0 * sigma ** 2))
+    return r0, r1, c0, c1, kernel
+
+
+KERNELS = {'geodesic': geodesic_kernel_window, 'geodesic_los': reachable_kernel_window}
+
 # Matches map_merge_node's /map QoS -- coordinator_node subscribes to both
 # with the same TRANSIENT_LOCAL profile so it gets the latest field
 # immediately on startup instead of waiting for the next publish tick.
@@ -203,9 +252,9 @@ class VictimPriorNode(Node):
                 f"{self.suppression_mode!r}")
         self.confirm_zero_radius = self.get_parameter('confirm_zero_radius_m').value
         self.kernel_mode = self.get_parameter('kernel_mode').value
-        if self.kernel_mode not in ('euclidean', 'geodesic'):
+        if self.kernel_mode != 'euclidean' and self.kernel_mode not in KERNELS:
             raise ValueError(
-                f"kernel_mode must be 'euclidean' or 'geodesic', got "
+                f"kernel_mode must be 'euclidean' or one of {sorted(KERNELS)}, got "
                 f"{self.kernel_mode!r}")
 
         half = self.world_size / 2.0
@@ -223,7 +272,7 @@ class VictimPriorNode(Node):
         # euclidean mode's startup sequence (no map dependency at all) is
         # untouched.
         self.planner = None
-        if self.kernel_mode == 'geodesic':
+        if self.kernel_mode in KERNELS:
             self.planner = GridPlanner()
             self.create_subscription(
                 OccupancyGrid, '/map_inflated', self._on_map_inflated, MAP_QOS)
@@ -261,8 +310,8 @@ class VictimPriorNode(Node):
 
     def _add_kernel(self, x, y, sign=1.0):
         h, w = self.V.shape
-        if self.kernel_mode == 'geodesic':
-            r0, r1, c0, c1, kernel = geodesic_kernel_window(
+        if self.kernel_mode in KERNELS:
+            r0, r1, c0, c1, kernel = KERNELS[self.kernel_mode](
                 self.planner, x, y, self.sigma, self.amplitude, self.res,
                 self.ox, self.oy, (h, w))
             if r1 > r0 and c1 > c0:

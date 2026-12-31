@@ -70,11 +70,13 @@ def _frontier_mask(a: np.ndarray) -> np.ndarray:
 def _cluster(mask: np.ndarray, min_cells: int):
     labeled, n = ndimage.label(mask, structure=_FOUR_CONN)
     clusters = []
-    for label in range(1, n + 1):
-        cells = np.argwhere(labeled == label)
+    # Look only inside each label's bounding box. Scanning the whole grid once
+    # per label was the single largest cost of a replan cycle.
+    for label, box in enumerate(ndimage.find_objects(labeled), start=1):
+        cells = np.argwhere(labeled[box] == label)
         if len(cells) < min_cells:
             continue
-        clusters.append(cells)
+        clusters.append(cells + [box[0].start, box[1].start])
     return clusters
 
 

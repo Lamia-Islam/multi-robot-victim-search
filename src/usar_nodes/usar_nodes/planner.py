@@ -220,7 +220,8 @@ class GridPlanner:
                                   world_path[i][1] - world_path[i - 1][1])
         return world_path, length
 
-    def wavefront(self, start_world, max_dist=None, blocked_start_search_radius_m=None):
+    def wavefront(self, start_world, max_dist=None, blocked_start_search_radius_m=None,
+                  unknown_cost_mult=UNKNOWN_COST_MULT):
         """Single-source Dijkstra from start_world over the WHOLE grid.
 
         Replaces N separate A* calls (one per frontier) with ONE search that
@@ -247,6 +248,10 @@ class GridPlanner:
         BLOCKED_START_SEARCH_RADIUS_M for this call's blocked-start
         recovery only -- default None uses the module constant, unchanged
         for existing callers.
+
+        unknown_cost_mult: the default penalises unknown cells, which is right
+        for choosing a route but wrong for measuring a distance. Pass 1.0 to
+        get plain metres.
         """
         if self._blocked is None:
             return None
@@ -285,7 +290,7 @@ class GridPlanner:
                 else:
                     cost = step * self._res
                     if self._unknown[nr, nc]:
-                        cost *= UNKNOWN_COST_MULT
+                        cost *= unknown_cost_mult
                 ng = g + cost
                 if ng < dist[nr, nc]:
                     dist[nr, nc] = ng
@@ -301,6 +306,15 @@ class GridPlanner:
                 f'field; this should be rare.'
             )
         return dist
+
+    def line_is_free(self, x0, y0, x1, y1):
+        """True if the straight segment crosses no blocked cell."""
+        n = max(1, int(math.ceil(math.hypot(x1 - x0, y1 - y0) / (0.5 * self._res))))
+        for i in range(1, n + 1):
+            r, c = self._world_to_cell(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)
+            if not (0 <= r < self._h and 0 <= c < self._w) or self._blocked[r, c]:
+                return False
+        return True
 
     def path_from_field(self, dist_field, start_world, goal_world):
         """Reconstruct a path by gradient descent on a distance field from

@@ -45,6 +45,13 @@ class MapMergeNode(Node):
         self.declare_parameter('planning_resolution_m', 0.20)
         self.declare_parameter('world_size_m', 12.0)  # 08-19: 12x12 m (was 20x20)
         self.declare_parameter('map_resolution_m', 0.05)
+        # True (published behaviour): once ANY robot has reported a cell
+        # occupied it stays occupied for the rest of the run, even after that
+        # robot's own map clears it. Robots see each other's lidar housings,
+        # so a passing teammate can leave a permanent phantom wall.
+        # False: fuse only the latest map from each robot, so a cell clears as
+        # soon as no robot still believes it is occupied.
+        self.declare_parameter('latch_occupied', True)
 
         poses_path = self.get_parameter('deploy_poses_yaml').value
         self._robot_names = list(self.get_parameter('robot_names').value)
@@ -53,6 +60,7 @@ class MapMergeNode(Node):
         self._planning_res = self.get_parameter('planning_resolution_m').value
         self._world_size = self.get_parameter('world_size_m').value
         self._map_res = self.get_parameter('map_resolution_m').value
+        self._latch_occupied = self.get_parameter('latch_occupied').value
 
         with open(poses_path) as f:
             poses = yaml.safe_load(f)['robots']
@@ -237,6 +245,11 @@ class MapMergeNode(Node):
             or (self._origin_x, self._origin_y) != prev_origin
         )
 
+        previous = None
+        if not self._latch_occupied:
+            previous = self._merged
+            self._merged = np.full_like(previous, UNKNOWN)
+
         changed_bbox = None
         for name, msg in received.items():
             bbox = self._merge_one(name, msg)
@@ -249,6 +262,15 @@ class MapMergeNode(Node):
                 changed_bbox[1] = min(changed_bbox[1], bbox[1])
                 changed_bbox[2] = max(changed_bbox[2], bbox[2])
                 changed_bbox[3] = max(changed_bbox[3], bbox[3])
+
+        if previous is not None:
+            # _merge_one compared against a blank grid; redo it against last cycle's.
+            rows, cols = np.nonzero(self._merged != previous)
+            changed_bbox = None if not rows.size else [
+                self._origin_x + cols.min() * self._res,
+                self._origin_y + rows.min() * self._res,
+                self._origin_x + (cols.max() + 1) * self._res,
+                self._origin_y + (rows.max() + 1) * self._res]
 
         if reallocated:
             # Origin/shape shift invalidates absolute-world-coordinate cache

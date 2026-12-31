@@ -14,6 +14,9 @@ One implementation, one `mode` parameter selects which terms are active:
     B1 = nearest-frontier: a=c=d=0, b only
     B2 = info-gain-only baseline: a,b,d active, c=0
     B3 = random frontier, no utility function at all
+    S1 = M1 plus search viewpoints: also visits floor that is mapped but has
+         never been within victim-sensor range (see search_map.py). Set c=0
+         for the same policy without the victim prior.
 """
 import math
 import random
@@ -33,6 +36,7 @@ from std_msgs.msg import String
 
 from usar_nodes.frontier import detect_frontiers
 from usar_nodes.planner import GridPlanner
+from usar_nodes.search_map import SearchMap
 
 MAP_QOS = QoSProfile(
     reliability=ReliabilityPolicy.RELIABLE,
@@ -152,6 +156,8 @@ class CoordinatorNode(Node):
         self.declare_parameter('frontier_match_dist_m', 1.0)
         self.declare_parameter('robot_radius_m', 0.15)
         self.declare_parameter('push_distance_m', 1.0)
+        self.declare_parameter('search_radius_m', 1.5)   # S1 only
+        self.declare_parameter('search_weight', 0.5)     # S1 only
         self.declare_parameter('world_area_m2', 144.0)  # 08-19: 12x12 m (was 20x20)
         self.declare_parameter('stagnation_window_sec', 30.0)
         self.declare_parameter('stagnation_growth_pct', 1.0)
@@ -258,6 +264,10 @@ class CoordinatorNode(Node):
         self.create_subscription(
             PolygonStamped, '/map_changed_region', self._on_changed_region, 10)
         self.create_timer(self.replan_period, self._replan)
+        self.search = None
+        if self.mode == 'S1':
+            self.search = SearchMap(radius_m=self.get_parameter('search_radius_m').value)
+            self.create_timer(1.0, self._mark_searched)
 
         self.get_logger().info(
             f'coordinator_node up: mode={self.mode} a={self._a()} b={self._b()} '
@@ -279,7 +289,7 @@ class CoordinatorNode(Node):
         # and B2 is *defined* as "info-gain-only, c=0" in the experiment design, not just
         # "c happens to be small".
         w = self.get_parameter('c').value
-        return 0.0 if self.mode != 'M1' else w
+        return w if self.mode in ('M1', 'S1') else 0.0
 
     def _d(self):
         w = self.get_parameter('d').value
@@ -308,6 +318,23 @@ class CoordinatorNode(Node):
         # array, no local dilation (see planner.GridPlanner.update_map).
         self.planner.update_map(msg, already_inflated=True)
         self._map_inflated_ready = True
+
+    def _mark_searched(self):
+        if not self._startup_gate_passed:
+            return
+        p = self.planner
+        self.search.update_grid(p._blocked, p._unknown, p._res, p._ox, p._oy)
+        self._update_robot_poses()
+        for rs in self.robots.values():
+            if rs.pose is not None:
+                self.search.mark(*rs.pose)
+
+    def _search_candidates(self):
+        if self.search is None or self.search.searched is None:
+            return []
+        res = self.latest_map.info.resolution
+        full = math.pi * self.info_gain_radius ** 2 / res ** 2
+        return self.search.candidates(res, full, self.get_parameter('search_weight').value)
 
     def _on_victim_prior(self, msg: OccupancyGrid) -> None:
         self.latest_victim_prior = msg
@@ -738,6 +765,8 @@ class CoordinatorNode(Node):
                 f'[PROFILE] detect_frontiers: {time.perf_counter() - _t0:.3f}s, '
                 f'{len(frontiers)} frontiers, cache_hit_rate={hit_rate:.3f} '
                 f'(hits={self._cache_hits_total} misses={self._cache_misses_total})')
+
+        frontiers = frontiers + self._search_candidates()
 
         if not frontiers:
             # 08-19: a single 0-frontier reading is not trustworthy enough to

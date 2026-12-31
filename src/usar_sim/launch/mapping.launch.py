@@ -10,9 +10,11 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 ROBOT_NAMES = ['r0', 'r1', 'r2']
 
@@ -75,9 +77,13 @@ def generate_launch_description():
             # cuts cell count 16x and holds steady-state RTF at 0.8-1.0.
             # See step G4 profiling notes.
             'planning_resolution_m': 0.20,
+            # false = a cell clears once no robot still reports it occupied
+            'latch_occupied': ParameterValue(
+                LaunchConfiguration('latch_occupied'), value_type=bool),
             'use_sim_time': True,
         }],
     )
     nodes.append(map_merge)
 
-    return LaunchDescription(nodes)
+    return LaunchDescription(
+        [DeclareLaunchArgument('latch_occupied', default_value='true'), *nodes])
