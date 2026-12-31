@@ -1,5 +1,8 @@
 # Fast-simulator results
 
+> **S1's advantage below did not hold in Gazebo**, where B2 found more victims.
+> See [GAZEBO_RESULTS.md](GAZEBO_RESULTS.md).
+
 560 trials, 20 seeds per condition, 240 s, paired by seed. The `random` arena is a new map every
 seed. Primary comparisons were fixed in `fastsim/campaign.py` before the run.
 Reproduce with `python -m fastsim.campaign report`.
@@ -24,7 +27,6 @@ Victims found (of 10), difference in percentage points, 95% bootstrap interval:
 
 ## Limits
 
-Perfect localisation and communication, 2D, simulated sensor. These nodes map over 90% here and
-about 38% in Gazebo; that gap is unexplained, so none of this is confirmed in Gazebo or on hardware.
+Perfect localisation and communication, 2D, simulated sensor.
 B2 stops once the map is complete and S1 keeps moving. Part of S1's gain may be simply that, and a
 "keep patrolling after mapping" baseline has not been run.

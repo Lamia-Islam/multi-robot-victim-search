@@ -1,0 +1,11 @@
+run_id,mode,world,seed,time_to_first_victim,time_to_all_victims,victims_found,false_confirmations,coverage_pct_at_300s,coverage_pct_final,path_overlap_ratio,victim_localisation_error_m,exploration_complete,sim_time_to_complete,mean_rtf,stagnation_warnings,aborted,abort_reason
+B2_seed1,B2,debris,1,25.52,,7,0,97.47,97.47,0.2155,0.330,False,,0.7998,36,False,
+S1_seed1,S1,debris,1,74.02,,5,0,75.24,75.24,0.1321,0.229,False,,0.8923,0,False,
+S1_seed2,S1,debris,2,64.02,,7,0,98.66,98.66,0.2356,0.126,False,,0.8898,0,False,
+B2_seed2,B2,debris,2,50.00,,9,0,97.81,97.81,0.1478,0.241,False,,0.8943,9,False,
+B2_seed3,B2,debris,3,43.01,,7,0,98.34,98.34,0.3221,0.193,False,,0.9108,1,False,
+S1_seed3,S1,debris,3,74.51,,6,0,82.79,82.79,0.0599,0.211,False,,0.9273,0,False,
+S1_seed4,S1,debris,4,46.50,,3,0,67.14,67.14,0.2475,0.203,False,,0.9127,0,False,
+B2_seed4,B2,debris,4,42.50,,8,0,97.79,97.79,0.1769,0.276,False,,0.8984,26,False,
+B2_seed5,B2,debris,5,44.51,,7,0,97.73,97.73,0.2324,0.203,False,,0.9079,5,False,
+S1_seed5,S1,debris,5,63.01,,7,0,92.77,92.77,0.2413,0.163,False,,0.9043,28,False,

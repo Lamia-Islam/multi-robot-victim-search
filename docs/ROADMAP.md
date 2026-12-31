@@ -5,8 +5,11 @@ Each stage ends in something you can show. Do not buy stage 3 parts before stage
 ## Stage 1: trust the algorithm (no money)
 
 - Use `fastsim/` to compare policies, then confirm the winner in Gazebo with at least 20 seeds.
-- Find out why Gazebo runs map about 38% in 240 s when the same nodes in `fastsim` map over
-  90%. Whatever causes that gap (SLAM lag, stalled paths, slow callbacks) will hurt a real robot too.
+- Done: Gazebo mapped only about 38% because the robot model tipped over and miscounted its turns.
+  Repaired, B2 maps 98%. A real robot needs the same checks: does it stay level, and does its
+  odometry agree with a tape measure and a protractor?
+- Rerun the paper's M1 against B2 comparison on the repaired robot.
+- Do not build on S1 as it stands: it lost to B2 in Gazebo.
 - Add pose error to `fastsim`. Everything so far assumes perfect localisation.
 
 ## Stage 2: one real robot
