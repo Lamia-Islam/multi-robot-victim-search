@@ -58,8 +58,9 @@ ros2 launch usar_sim exploration.launch.py mode:=M1 kernel_mode:=geodesic seed:=
 | `B1` | Nearest frontier |
 | `B2` | Information gain only, no victim prior |
 | `B3` | Random frontier |
+| `S1` | `M1` plus visits to floor that is mapped but not yet searched for victims |
 
-`kernel_mode` can be `euclidean` (the default) or `geodesic`.
+`kernel_mode` can be `euclidean` (the default), `geodesic` (as in the paper) or `geodesic_los` (corrected). `latch_occupied:=false` lets phantom obstacles clear. `S1` and these two options have only been tested in the fast simulator.
 
 To run one timed trial and add its metrics to a CSV file:
 
@@ -68,11 +69,24 @@ To run one timed trial and add its metrics to a CSV file:
 python3 scripts/run_trial.py M1 240 logs/my_runs.csv
 ```
 
+## Fast simulator (no ROS or Gazebo needed)
+
+Runs the same node code headless, many times faster than real time.
+
+```bash
+pip install numpy scipy pyyaml numba pytest
+python -m pytest tests -q
+python -m fastsim.campaign run --seeds 20
+```
+
+See [results](docs/FASTSIM_RESULTS.md) and the [hardware roadmap](docs/ROADMAP.md).
+
 ## Repository layout
 
 ```
 src/usar_nodes/   ROS 2 nodes: mapping, frontiers, coordination, control, victims
 src/usar_sim/     Gazebo world, robot model, launch files and configs
+fastsim/          Fast simulator and policy comparison
 scripts/          Trial runner, experiment campaigns and analysis
 logs/             Results of the experiment campaigns (CSV)
 paper/            Figure and table scripts, and the figures used in the paper
