@@ -80,10 +80,14 @@ def generate_launch_description():
             # false = a cell clears once no robot still reports it occupied
             'latch_occupied': ParameterValue(
                 LaunchConfiguration('latch_occupied'), value_type=bool),
+            # true = floor a robot has driven over is never an obstacle
+            'clear_traversed': ParameterValue(
+                LaunchConfiguration('clear_traversed'), value_type=bool),
             'use_sim_time': True,
         }],
     )
     nodes.append(map_merge)
 
     return LaunchDescription(
-        [DeclareLaunchArgument('latch_occupied', default_value='true'), *nodes])
+        [DeclareLaunchArgument('latch_occupied', default_value='true'),
+         DeclareLaunchArgument('clear_traversed', default_value='false'), *nodes])

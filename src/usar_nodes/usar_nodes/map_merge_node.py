@@ -14,6 +14,7 @@ import math
 
 import numpy as np
 import rclpy
+import tf2_ros
 import yaml
 from geometry_msgs.msg import Point32, PolygonStamped, TransformStamped
 from nav_msgs.msg import OccupancyGrid
@@ -52,6 +53,10 @@ class MapMergeNode(Node):
         # False: fuse only the latest map from each robot, so a cell clears as
         # soon as no robot still believes it is occupied.
         self.declare_parameter('latch_occupied', True)
+        # True: floor a robot has driven over is free, whatever the scans say.
+        # Teammates show up in each other's scans, and slam_toolbox keeps some
+        # of those hits, so clearing the latch alone does not remove them.
+        self.declare_parameter('clear_traversed', False)
 
         poses_path = self.get_parameter('deploy_poses_yaml').value
         self._robot_names = list(self.get_parameter('robot_names').value)
@@ -123,6 +128,11 @@ class MapMergeNode(Node):
         # that overlap it instead of re-raycasting every frontier every
         # replan. Plain world-frame AABB as two corner points, not a new
         # message package -- PolygonStamped already exists in geometry_msgs.
+        self._driven = set()   # 0.05 m world cells robot centres have crossed
+        if self.get_parameter('clear_traversed').value:
+            self.tf_buffer = tf2_ros.Buffer()
+            self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
+            self.create_timer(0.2, self._record_poses)
         self._changed_region_pub = self.create_publisher(
             PolygonStamped, '/map_changed_region', 10)
         rate = self.get_parameter('publish_rate_hz').value
@@ -132,6 +142,30 @@ class MapMergeNode(Node):
             f'map_merge_node up: robots={self._robot_names}, '
             f'poses from {poses_path}'
         )
+
+    def _record_poses(self):
+        for name in self._robot_names:
+            try:
+                t = self.tf_buffer.lookup_transform(
+                    'world', f'{name}/base_footprint', rclpy.time.Time()).transform.translation
+            except Exception:
+                continue   # SLAM not up yet
+            self._driven.add((round(t.x / 0.05), round(t.y / 0.05)))
+
+    def _clear_driven(self):
+        if not self._driven:
+            return
+        h, w = self._merged.shape
+        xy = np.array(sorted(self._driven)) * 0.05
+        c = np.floor((xy[:, 0] - self._origin_x) / self._res).astype(int)
+        r = np.floor((xy[:, 1] - self._origin_y) / self._res).astype(int)
+        ok = (r >= 0) & (r < h) & (c >= 0) & (c < w)
+        n = int(round(self._robot_radius / self._res))
+        yy, xx = np.ogrid[-n:n + 1, -n:n + 1]
+        track = np.zeros((h, w), dtype=bool)
+        track[r[ok], c[ok]] = True
+        track = binary_dilation(track, structure=xx * xx + yy * yy <= n * n)
+        self._merged[track & (self._merged == OCCUPIED)] = FREE
 
     def _on_map(self, name, msg):
         self._latest[name] = msg
@@ -262,6 +296,8 @@ class MapMergeNode(Node):
                 changed_bbox[1] = min(changed_bbox[1], bbox[1])
                 changed_bbox[2] = max(changed_bbox[2], bbox[2])
                 changed_bbox[3] = max(changed_bbox[3], bbox[3])
+
+        self._clear_driven()
 
         if previous is not None:
             # _merge_one compared against a blank grid; redo it against last cycle's.

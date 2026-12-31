@@ -2,7 +2,10 @@
 """Run one exploration trial: launch the full stack, monitor sim time, RTF,
 coverage, victim confirmations, and robot paths, tear down, append a CSV row.
 
-Usage: run_trial.py <mode: M1|B1|B2|B3> <max_sim_sec> <out_csv> [run_id] [seed] [world]
+Usage: run_trial.py <mode: M1|B1|B2|B3|S1> <max_sim_sec> <out_csv> [run_id] [seed] [world]
+                    [fp_rate] [suppression_mode] [kernel_mode] [launch_arg:=value ...]
+
+Also saves the final merged map and robot paths to <out_csv>.<run_id>.npz.
 """
 import csv
 import math
@@ -276,6 +279,8 @@ def main():
     # 08-26: 'geodesic' for the taskI campaign. Default stays 'euclidean' so
     # an ad-hoc single trial reproduces taskE/taskG/taskH unchanged.
     kernel_mode = sys.argv[9] if len(sys.argv) > 9 and sys.argv[9] != '' else 'euclidean'
+    # Anything further is handed to ros2 launch as is, e.g. latch_occupied:=false c:=0.0
+    extra_launch_args = sys.argv[10:]
 
     pkg_share = get_package_share_directory('usar_sim')
     with open(os.path.join(pkg_share, 'config', 'victims.yaml')) as f:
@@ -298,7 +303,8 @@ def main():
         _TEST_LAUNCH_CMD.split(' ') if _TEST_LAUNCH_CMD else
         ['ros2', 'launch', 'usar_sim', 'exploration.launch.py',
          f'mode:={mode}', f'seed:={seed}', f'fp_rate:={fp_rate}',
-         f'suppression_mode:={suppression_mode}', f'kernel_mode:={kernel_mode}']
+         f'suppression_mode:={suppression_mode}', f'kernel_mode:={kernel_mode}',
+         *extra_launch_args]
     )
     proc = subprocess.Popen(
         launch_cmd, env=env, preexec_fn=os.setsid,
@@ -398,6 +404,15 @@ def main():
                 '' if sim_to_complete is None else f'{sim_to_complete:.2f}',
                 f'{mean_rtf:.4f}', stagnation_count, aborted, abort_reason or '',
             ])
+
+            if node.latest_map is not None:
+                info = node.latest_map.info
+                safe(lambda: np.savez_compressed(
+                    out_csv + f'.{run_id}.npz',
+                    map=np.array(node.latest_map.data, dtype=np.int8).reshape(
+                        info.height, info.width),
+                    origin=[info.origin.position.x, info.origin.position.y],
+                    **{n: np.array(t) for n, t in node.traces.items()}), None)
 
             if aborted and abort_reason and 'watchdog' in abort_reason:
                 # The main thread may be permanently wedged inside a

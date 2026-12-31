@@ -124,6 +124,21 @@ def test_phantom_obstacle_clears_only_without_latch(latch, expected):
     assert sim._arena(m)[100, 100] == expected
 
 
+def test_floor_a_robot_drove_over_is_never_an_obstacle():
+    bus = ros_shim.reset()
+    bus.poses = {n: (-0.98, -0.98, 0.0) for n in sim.ROBOTS}
+    bus.params = dict(deploy_poses_yaml=sim.worlds.DEPLOY, clear_traversed=True)
+    m = MapMergeNode()
+    grid = np.zeros((240, 240), np.int8)
+    grid[100, 100] = grid[130, 130] = 100            # one on the track, one real
+    for name in sim.ROBOTS:
+        m._robot_tf[name] = (math.cos(math.pi / 2), 1.0, 0.0, -4.5)
+        m._on_map(name, sim._grid_msg(grid, name, (0.0, -4.5)))
+    m._record_poses()
+    m._merge_and_publish()
+    assert sim._arena(m)[100, 100] == 0 and sim._arena(m)[130, 130] == 100
+
+
 # ---- search map ---------------------------------------------------------------
 def test_search_map_marks_only_what_is_visible():
     blocked = np.zeros((N, N), bool)
