@@ -21,6 +21,15 @@ plain std_msgs/String, no custom message.
 
 Publishes /rN/cmd_vel_raw into the existing cmd_vel_watchdog, not directly
 to the gz-bound cmd_vel topic.
+
+safe_drive (default False, the behaviour of every campaign before it) keeps
+the robot off walls. Without it, a target nearly behind the robot gives a
+steering command near zero and a forward command of 0.12 m/s, so the robot
+drives metres the wrong way; lookahead also cuts corners. In Gazebo that
+ended with robots pushing against walls with spinning wheels, which broke
+odometry and then SLAM. With it: turn on the spot until roughly facing the
+target, aim only along clear lines, and use the lidar to slow down, stop and
+back off before contact.
 """
 import math
 
@@ -30,6 +39,7 @@ from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 
 from usar_nodes.planner import GridPlanner
@@ -39,6 +49,18 @@ MAP_QOS = QoSProfile(
     durability=DurabilityPolicy.TRANSIENT_LOCAL,
     depth=1,
 )
+
+
+def forward_clearance(points, body_radius, margin):
+    """Distance a round robot can drive along +x before its body comes within
+    margin of any point. points is an iterable of (x, y, extra_radius) in the
+    robot frame; negative means already too close to something ahead."""
+    clear = math.inf
+    for px, py, extra in points:
+        reach = body_radius + margin + extra
+        if px > 0.0 and abs(py) < reach:
+            clear = min(clear, px - math.sqrt(reach * reach - py * py))
+    return clear
 
 
 class ControllerNode(Node):
@@ -60,6 +82,12 @@ class ControllerNode(Node):
         self.declare_parameter('min_lookahead_m', 0.15)
         self.declare_parameter('lookahead_path_fraction', 0.6)
         self.declare_parameter('log_velocity', False)
+        self.declare_parameter('safe_drive', False)
+        self.declare_parameter('body_radius_m', 0.125)
+        self.declare_parameter('safety_margin_m', 0.03)
+        self.declare_parameter('turn_in_place_rad', 0.8)
+        self.declare_parameter('brake_time_sec', 0.7)   # speed <= clearance / this
+        self.declare_parameter('robot_names', ['r0', 'r1', 'r2'])
 
         self.robot_name = self.get_parameter('robot_name').value
         self.lookahead = self.get_parameter('lookahead_m').value
@@ -73,6 +101,15 @@ class ControllerNode(Node):
         self.min_lookahead = self.get_parameter('min_lookahead_m').value
         self.lookahead_path_fraction = self.get_parameter('lookahead_path_fraction').value
         self.log_velocity = self.get_parameter('log_velocity').value
+
+        self.safe_drive = self.get_parameter('safe_drive').value
+        self.body_radius = self.get_parameter('body_radius_m').value
+        self.safety_margin = self.get_parameter('safety_margin_m').value
+        self.turn_in_place = self.get_parameter('turn_in_place_rad').value
+        self.brake_time = self.get_parameter('brake_time_sec').value
+        self.peers = [n for n in self.get_parameter('robot_names').value
+                      if n != self.robot_name]
+        self._scan_points = []       # (x, y) in the robot frame, nearby returns only
 
         self.planner = GridPlanner(
             robot_radius_m=self.get_parameter('robot_radius_m').value)
@@ -101,6 +138,10 @@ class ControllerNode(Node):
         self.create_subscription(
             Path, f'/{self.robot_name}/path', self._on_path, 10)
         self.create_subscription(Odometry, f'/{self.robot_name}/odom', self._on_odom, 10)
+
+        if self.safe_drive:
+            self.create_subscription(
+                LaserScan, f'/{self.robot_name}/scan', self._on_scan, 10)
 
         self.create_timer(1.0 / self.get_parameter('control_rate_hz').value, self._control_step)
         self.create_timer(
@@ -170,6 +211,44 @@ class ControllerNode(Node):
 
     def _on_odom(self, msg: Odometry) -> None:
         self._achieved_linear = msg.twist.twist.linear.x
+
+    def _on_scan(self, msg: LaserScan) -> None:
+        # The lidar sits over the robot's centre, facing forward.
+        self._scan_points = [
+            (d * math.cos(msg.angle_min + i * msg.angle_increment),
+             d * math.sin(msg.angle_min + i * msg.angle_increment))
+            for i, d in enumerate(msg.ranges) if msg.range_min < d < 1.0]
+
+    def _obstacles(self, x, y, yaw):
+        points = [(px, py, 0.0) for px, py in self._scan_points]
+        # The lidar sees only a teammate's lidar post, which is narrower than
+        # its body, so add teammates as whole robots.
+        for name in self.peers:
+            try:
+                t = self.tf_buffer.lookup_transform(
+                    'world', f'{name}/base_footprint', rclpy.time.Time()).transform.translation
+            except Exception:
+                continue
+            dx, dy = t.x - x, t.y - y
+            if math.hypot(dx, dy) < 1.0:
+                points.append((math.cos(yaw) * dx + math.sin(yaw) * dy,
+                               -math.sin(yaw) * dx + math.cos(yaw) * dy, self.body_radius))
+        return points
+
+    def _make_safe(self, x, y, yaw, alpha, linear, angular):
+        """Adjust a pure-pursuit command so that the robot does not touch
+        anything. Turning on the spot is always safe for a round robot."""
+        if abs(alpha) > self.turn_in_place:
+            linear, angular = 0.0, math.copysign(self.max_angular, alpha)
+        points = self._obstacles(x, y, yaw)
+        ahead = forward_clearance(points, self.body_radius, self.safety_margin)
+        if ahead <= 0.0:
+            behind = forward_clearance(
+                [(-px, -py, e) for px, py, e in points], self.body_radius, self.safety_margin)
+            linear = -0.08 if behind > 0.05 else 0.0
+        elif linear > ahead / self.brake_time:
+            linear = ahead / self.brake_time
+        return linear, angular
 
     def _check_path_blocked(self) -> None:
         if not (self.path and self.have_map):
@@ -250,6 +329,10 @@ class ControllerNode(Node):
         for i in range(nearest_i, len(path) - 1):
             seg = math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1])
             acc += seg
+            if self.safe_drive and i > nearest_i and not self.planner.line_is_free(
+                    x, y, *path[i + 1]):
+                look_x, look_y = path[i]    # do not cut the corner
+                break
             if acc >= effective_lookahead:
                 look_x, look_y = path[i + 1]
                 break
@@ -264,6 +347,9 @@ class ControllerNode(Node):
         curvature = 2.0 * math.sin(alpha) / lookahead_dist
         angular = curvature * linear
         angular = max(-self.max_angular, min(self.max_angular, angular))
+
+        if self.safe_drive:
+            linear, angular = self._make_safe(x, y, yaw, alpha, linear, angular)
 
         cmd = Twist()
         cmd.linear.x = linear

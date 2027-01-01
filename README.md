@@ -60,7 +60,7 @@ ros2 launch usar_sim exploration.launch.py mode:=M1 kernel_mode:=geodesic seed:=
 | `B3` | Random frontier |
 | `S1` | `M1` plus visits to floor that is mapped but not yet searched for victims |
 
-`kernel_mode` can be `euclidean` (the default), `geodesic` (as in the paper) or `geodesic_los` (corrected). `latch_occupied:=false` lets phantom obstacles clear. `clear_traversed:=true` frees floor a robot has driven over. `S1` is experimental and found fewer victims than `B2` in [Gazebo](docs/GAZEBO_RESULTS.md).
+`safe_drive:=true` keeps robots off walls; use it for any new experiment. `kernel_mode` can be `euclidean` (the default), `geodesic` (as in the paper) or `geodesic_los` (corrected). `latch_occupied:=false` lets phantom obstacles clear. `clear_traversed:=true` frees floor a robot has driven over. `S1` is experimental and found fewer victims than `B2` in [Gazebo](docs/GAZEBO_RESULTS.md).
 
 To run one timed trial and add its metrics to a CSV file:
 

@@ -1,5 +1,11 @@
 # S1 against B2 in Gazebo
 
+> **Not valid: do not use these numbers.** In nearly every one of these trials at least one robot
+> lost its position and drew a false map. `controller_node` drove robots into walls, where their
+> wheels spun and odometry failed. `safe_drive:=true` fixes it: in three full trials no robot was
+> ever more than 0.22 m from its true position. S1 has not been rerun since. The first M1 against B2
+> rerun has the same fault (`logs/gazebo_m1_vs_b2_INVALID_lost_robots.csv`).
+
 **S1 does not hold up. B2 found more victims.** Debris arena, 10 victims, 240 s, 5 paired seeds,
 repaired robot, both policies with `latch_occupied:=false clear_traversed:=true`.
 Data: `logs/gazebo_s1_vs_b2.csv`.

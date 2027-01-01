@@ -188,6 +188,7 @@ def install():
                angular=lambda: types.SimpleNamespace(z=0.0)))
     module('nav_msgs.msg', OccupancyGrid=_msg_type('OccupancyGrid'),
            Odometry=_msg_type('Odometry'), Path=_msg_type('Path', poses=list))
+    module('sensor_msgs.msg', LaserScan=_msg_type('LaserScan', ranges=list))
     module('std_msgs.msg', String=_msg_type('String'))
     src = os.path.join(REPO, 'src', 'usar_nodes')
     if src not in sys.path:

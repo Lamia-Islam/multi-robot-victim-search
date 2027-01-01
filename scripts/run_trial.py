@@ -94,6 +94,7 @@ class TrialMonitor(Node):
         self.sim_time = None
         self.complete_sim_time = None
         self.latest_map = None
+        self.map_history = []  # [(sim_time, map)], scored after the trial
 
         self.true_victims = true_victims  # [(x, y), ...]
         self.confirmed_seen = []  # [(x, y, sim_time_seen)], de-duped by proximity
@@ -102,11 +103,40 @@ class TrialMonitor(Node):
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
         self.traces = {n: [] for n in ROBOT_NAMES}  # name -> [(x, y), ...]
         self._last_pose_sample_sim_t = None
+        self.truth = {}                                  # name -> (x, y) from Gazebo
+        self.true_traces = {n: [] for n in ROBOT_NAMES}  # sampled with traces
+        threading.Thread(target=self._read_truth, daemon=True).start()
 
         self.create_subscription(Clock, '/clock', self._clock_cb, 10)
         self.create_subscription(String, '/exploration_complete', self._complete_cb, 10)
         self.create_subscription(OccupancyGrid, '/map', self._map_cb, MAP_QOS)
         self.create_subscription(PoseArray, '/victims_confirmed', self._confirmed_cb, 10)
+
+    def _read_truth(self):
+        """Actual robot positions, so that a trial in which SLAM got lost can
+        be recognised. Never fed back to the robots."""
+        while True:
+            p = subprocess.Popen(
+                ['ign', 'topic', '-e', '-t', '/world/usar_world/dynamic_pose/info'],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            name, section, xy = None, None, {}
+            for raw in p.stdout:
+                s = raw.strip()
+                if s.startswith('name:'):
+                    name, section, xy = s[7:-1], None, {}
+                elif name not in ROBOT_NAMES:
+                    continue
+                elif s.startswith('position'):
+                    section = 'position'
+                elif section == 'position' and s[:2] in ('x:', 'y:'):
+                    xy[s[0]] = float(s[3:])
+                elif section == 'position' and s == '}':
+                    self.truth[name] = (xy.get('x', 0.0), xy.get('y', 0.0))
+                    section = None
+            p.wait()
+            if self.truth:
+                return          # it had been running: the trial is being torn down
+            time.sleep(1.0)
 
     def _clock_cb(self, msg):
         self.sim_time = msg.clock.sec + msg.clock.nanosec / 1e9
@@ -118,6 +148,9 @@ class TrialMonitor(Node):
 
     def _map_cb(self, msg):
         self.latest_map = msg
+        if self.sim_time is not None and (
+                not self.map_history or self.sim_time - self.map_history[-1][0] >= 2.0):
+            self.map_history.append((self.sim_time, msg))
 
     def _confirmed_cb(self, msg):
         for pose in msg.poses:
@@ -139,6 +172,7 @@ class TrialMonitor(Node):
                     'world', f'{name}/base_footprint', rclpy.time.Time())
                 self.traces[name].append(
                     (t.transform.translation.x, t.transform.translation.y))
+                self.true_traces[name].append(self.truth.get(name, (math.nan, math.nan)))
             except Exception:
                 pass
 
@@ -256,7 +290,7 @@ def _kill_sim_stack(proc):
         pass
     time.sleep(1)
     subprocess.run(
-        "ps aux | grep -E 'ign gazebo|slam_toolbox|map_merge_node|controller_node|"
+        "ps aux | grep -E 'ign gazebo|ign topic -e|slam_toolbox|map_merge_node|controller_node|"
         "coordinator_node|victim_sensor_node|victim_prior_node|parameter_bridge|"
         "robot_state_publisher|cmd_vel_watchdog' "
         "| grep -v grep | awk '{print $2}' | xargs -r kill -9",
@@ -414,7 +448,15 @@ def main():
                     map=np.array(node.latest_map.data, dtype=np.int8).reshape(
                         info.height, info.width),
                     origin=[info.origin.position.x, info.origin.position.y],
-                    **{n: np.array(t) for n, t in node.traces.items()}), None)
+                    # progress over time, in sim seconds since Gazebo started
+                    cov_t=[t for t, _ in node.map_history],
+                    cov=[coverage_pct_new(reachable_cells, true_ox, true_oy, TRUE_MAP_RES, m)
+                         for _, m in node.map_history],
+                    vic_t=np.arange(0, 301, 5),
+                    vic=[score_victims([c for c in node.confirmed_seen if c[2] <= t],
+                                       true_victims)[0] for t in range(0, 301, 5)],
+                    **{n: np.array(t) for n, t in node.traces.items()},
+                    **{f'true_{n}': np.array(t) for n, t in node.true_traces.items()}), None)
 
             if aborted and abort_reason and 'watchdog' in abort_reason:
                 # The main thread may be permanently wedged inside a

@@ -1,6 +1,7 @@
 # Fast-simulator results
 
-> **S1's advantage below did not hold in Gazebo**, where B2 found more victims.
+> **S1's advantage below is not confirmed in Gazebo.** The trials there, in which B2 found more
+> victims, are not valid.
 > See [GAZEBO_RESULTS.md](GAZEBO_RESULTS.md).
 
 560 trials, 20 seeds per condition, 240 s, paired by seed. The `random` arena is a new map every

@@ -158,3 +158,43 @@ def test_trial_is_deterministic_and_explores():
             for _ in range(2))
     assert str(a) == str(b)
     assert a['coverage'] > 25
+
+
+@pytest.mark.parametrize('safe', [False, True])
+def test_target_behind_robot_facing_a_wall(safe):
+    """Wall at x=0, robot 0.35 m from it and facing it, target straight behind."""
+    from types import SimpleNamespace as NS
+    from usar_nodes.controller_node import ControllerNode
+    bus = ros_shim.reset()
+    bus.params = {'robot_name': 'r0', 'safe_drive': safe, 'robot_names': ['r0']}
+    x, y, yaw = -0.35, 0.0, 0.02
+    bus.poses['r0'] = (x, y, yaw)
+    node = ControllerNode()
+    node.planner.line_is_free = lambda *a: True
+    out = []
+    node.cmd_pub = NS(publish=out.append)
+    node._on_goal(NS(pose=NS(position=NS(x=-2.0, y=0.0))))
+    node.path = [(-0.35 - 0.05 * i, 0.0) for i in range(34)]
+    closest = 0.35
+    for k in range(200):
+        if k % 2 == 0:      # 5 Hz lidar
+            ang = [-math.pi + 2 * math.pi * i / 179 for i in range(180)]
+            rng = [(-x / math.cos(a + yaw) if math.cos(a + yaw) > 1e-6 else math.inf) for a in ang]
+            if safe:
+                node._on_scan(NS(angle_min=-math.pi, angle_increment=2 * math.pi / 179,
+                                 ranges=rng, range_min=0.08))
+        bus.now_ns += 100_000_000
+        node._control_step()
+        if node.goal is None:
+            break
+        x += out[-1].linear.x * math.cos(yaw) * 0.1
+        y += out[-1].linear.x * math.sin(yaw) * 0.1
+        yaw += out[-1].angular.z * 0.1
+        bus.poses['r0'] = (x, y, yaw)
+        closest = min(closest, -x)
+        if closest <= 0.125:
+            break
+    if safe:
+        assert closest > 0.125 and node.goal is None and x < -1.6
+    else:
+        assert closest <= 0.125      # the published controller drives into the wall

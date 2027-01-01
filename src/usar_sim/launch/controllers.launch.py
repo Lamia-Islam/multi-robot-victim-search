@@ -7,13 +7,18 @@ dominant cost, but it's still ~15 extra processes and a redundant A*/DWB
 stack per robot for a 0.25 m robot in a 20x20 m room. Removed entirely.
 """
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 ROBOT_NAMES = ['r0', 'r1', 'r2']
 
 
 def generate_launch_description():
-    nodes = []
+    # Default reproduces the published campaigns; see controller_node.py.
+    nodes = [DeclareLaunchArgument('safe_drive', default_value='false')]
+    safe_drive = ParameterValue(LaunchConfiguration('safe_drive'), value_type=bool)
     for name in ROBOT_NAMES:
         nodes.append(Node(
             package='usar_nodes',
@@ -32,6 +37,7 @@ def generate_launch_description():
                 'no_progress_min_delta_m': 0.1,
                 'goal_timeout_sec': 60.0,
                 'robot_radius_m': 0.15,
+                'safe_drive': safe_drive,
                 'use_sim_time': True,
             }],
         ))
