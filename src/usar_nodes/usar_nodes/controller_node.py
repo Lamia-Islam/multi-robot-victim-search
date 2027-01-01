@@ -29,7 +29,10 @@ drives metres the wrong way; lookahead also cuts corners. In Gazebo that
 ended with robots pushing against walls with spinning wheels, which broke
 odometry and then SLAM. With it: turn on the spot until roughly facing the
 target, aim only along clear lines, and use the lidar to slow down, stop and
-back off before contact.
+back off before contact. Each robot also starts by driving startup_drive_m
+straight ahead: slam_toolbox ignores new scans until a robot has moved 0.27 m
+(turning does not count), so first goals closer than that leave the map, and
+therefore the goals, unchanged for the whole trial.
 """
 import math
 
@@ -88,6 +91,7 @@ class ControllerNode(Node):
         self.declare_parameter('turn_in_place_rad', 0.8)
         self.declare_parameter('brake_time_sec', 0.7)   # speed <= clearance / this
         self.declare_parameter('robot_names', ['r0', 'r1', 'r2'])
+        self.declare_parameter('startup_drive_m', 0.7)
 
         self.robot_name = self.get_parameter('robot_name').value
         self.lookahead = self.get_parameter('lookahead_m').value
@@ -109,6 +113,9 @@ class ControllerNode(Node):
         self.brake_time = self.get_parameter('brake_time_sec').value
         self.peers = [n for n in self.get_parameter('robot_names').value
                       if n != self.robot_name]
+        self.startup_drive = self.get_parameter('startup_drive_m').value
+        self._startup_from = None    # (x, y, time) at the first goal
+        self._started = not self.safe_drive
         self._scan_points = []       # (x, y) in the robot frame, nearby returns only
 
         self.planner = GridPlanner(
@@ -271,6 +278,20 @@ class ControllerNode(Node):
             return
         x, y, yaw = pose
         now = self.get_clock().now()
+
+        if not self._started:
+            if self._startup_from is None:
+                self._startup_from = (x, y, now)
+            sx, sy, since = self._startup_from
+            if math.hypot(x - sx, y - sy) < self.startup_drive \
+                    and (now - since).nanoseconds / 1e9 < 6.0:
+                cmd = Twist()
+                cmd.linear.x, cmd.angular.z = self._make_safe(
+                    x, y, yaw, 0.0, 0.5 * self.max_linear, 0.0)
+                self.cmd_pub.publish(cmd)
+                self.last_progress_time = now
+                return
+            self._started = True
 
         dist_to_goal = math.hypot(self.goal[0] - x, self.goal[1] - y)
         moved_since_issue = (

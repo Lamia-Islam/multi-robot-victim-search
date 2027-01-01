@@ -20,8 +20,11 @@ Lost robots are counted per policy, and no trial is dropped for it.
 
 This is the second version of the plan. The first campaign (30 cluttered trials)
 was stopped because robots pushed into walls, lost their position and produced
-false maps. All trials now use safe_drive:=true. When this version was written,
+false maps. All trials now use safe_drive:=true. When the measures were chosen,
 only B2 had been run on the fixed robot (three trials), never M1.
+It was restarted once more after 7 trials, before comparing policies: in one the
+map never grew, because first goals were too close for SLAM to take a second
+scan. Every robot now drives 0.7 m ahead first. Measures are unchanged.
 """
 import csv
 import os

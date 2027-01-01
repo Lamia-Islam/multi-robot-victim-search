@@ -166,7 +166,8 @@ def test_target_behind_robot_facing_a_wall(safe):
     from types import SimpleNamespace as NS
     from usar_nodes.controller_node import ControllerNode
     bus = ros_shim.reset()
-    bus.params = {'robot_name': 'r0', 'safe_drive': safe, 'robot_names': ['r0']}
+    bus.params = {'robot_name': 'r0', 'safe_drive': safe, 'robot_names': ['r0'],
+                  'startup_drive_m': 0.0}
     x, y, yaw = -0.35, 0.0, 0.02
     bus.poses['r0'] = (x, y, yaw)
     node = ControllerNode()
@@ -198,3 +199,24 @@ def test_target_behind_robot_facing_a_wall(safe):
         assert closest > 0.125 and node.goal is None and x < -1.6
     else:
         assert closest <= 0.125      # the published controller drives into the wall
+
+
+def test_first_goal_is_preceded_by_a_straight_drive():
+    """slam_toolbox needs 0.27 m of travel, so a goal 0.14 m away must not be
+    taken literally at the start of a trial."""
+    from types import SimpleNamespace as NS
+    from usar_nodes.controller_node import ControllerNode
+    bus = ros_shim.reset()
+    bus.params = {'robot_name': 'r0', 'safe_drive': True, 'robot_names': ['r0']}
+    bus.poses['r0'] = (0.0, 0.0, 0.0)
+    node, out, x = ControllerNode(), [], 0.0
+    node.cmd_pub = NS(publish=out.append)
+    node._on_goal(NS(pose=NS(position=NS(x=0.0, y=0.14))))
+    node.path = [(0.0, 0.07), (0.0, 0.14)]
+    while not node._started and len(out) < 200:
+        bus.now_ns += 100_000_000
+        node._control_step()
+        if not node._started:
+            x += out[-1].linear.x * 0.1
+            bus.poses['r0'] = (x, 0.0, 0.0)
+    assert 0.68 < x < 0.75
