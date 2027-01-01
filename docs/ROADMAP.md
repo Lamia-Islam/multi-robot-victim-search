@@ -9,6 +9,8 @@ Each stage ends in something you can show. Do not buy stage 3 parts before stage
   Repaired, B2 maps 98%. A real robot needs the same checks: does it stay level, and does its
   odometry agree with a tape measure and a protractor?
 - Rerun the paper's M1 against B2 comparison on the repaired robot.
+- Done: M1 against B2 on working robots. No measurable difference, and no reversal between arenas.
+  A policy needs a larger or harder arena to show a benefit; 12 x 12 m is mapped in two minutes.
 - S1 is unproven: its loss to B2 in Gazebo came from trials in which robots got lost. Rerun it with
   `safe_drive:=true` before deciding.
 - Add pose error to `fastsim`. Everything so far assumes perfect localisation.
