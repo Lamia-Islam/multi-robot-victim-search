@@ -19,7 +19,9 @@ ROBOT_NAMES = ['r0', 'r1', 'r2']
 def generate_launch_description():
     pkg_share = get_package_share_directory('usar_sim')
     victims_path = os.path.join(pkg_share, 'config', 'victims.yaml')
-    world_sdf_path = os.path.join(pkg_share, 'worlds', 'usar_world.sdf')
+    declare_world = DeclareLaunchArgument('world', default_value='usar_world.sdf')
+    world_sdf_path = ParameterValue(
+        [os.path.join(pkg_share, 'worlds') + '/', LaunchConfiguration('world')], value_type=str)
 
     mapping = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -147,7 +149,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription(
-        [declare_c, declare_mode, declare_seed, declare_profile, declare_fp_rate,
+        [declare_world, declare_c, declare_mode, declare_seed, declare_profile, declare_fp_rate,
          declare_suppression_mode, declare_kernel_mode, mapping, controllers,
          *victim_sensors, victim_prior, coordinator]
     )

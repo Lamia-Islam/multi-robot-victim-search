@@ -31,8 +31,9 @@ import yaml
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import xacro
 
@@ -41,7 +42,8 @@ ROBOT_NAMES = ['r0', 'r1', 'r2']
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('usar_sim')
-    world_path = os.path.join(pkg_share, 'worlds', 'usar_world.sdf')
+    # usar_world.sdf (cluttered) or usar_world_open.sdf (walls only)
+    world_dir = os.path.join(pkg_share, 'worlds') + '/'
     xacro_path = os.path.join(pkg_share, 'urdf', 'robot.urdf.xacro')
     poses_path = os.path.join(pkg_share, 'config', 'deploy_poses.yaml')
 
@@ -55,7 +57,7 @@ def generate_launch_description():
                 get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py'
             )
         ),
-        launch_arguments={'gz_args': [world_path, ' -r -s']}.items(),
+        launch_arguments={'gz_args': [world_dir, LaunchConfiguration('world'), ' -r -s']}.items(),
     )
 
     # ---------------- SINGLETON: /clock bridge ----------------
@@ -82,7 +84,8 @@ def generate_launch_description():
         output='screen',
     )
 
-    nodes = [gz_sim, clock_bridge, tf_bridge]
+    nodes = [DeclareLaunchArgument('world', default_value='usar_world.sdf'),
+             gz_sim, clock_bridge, tf_bridge]
 
     # ---------------- PER ROBOT ----------------
     for name in ROBOT_NAMES:

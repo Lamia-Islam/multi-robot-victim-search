@@ -281,6 +281,8 @@ def main():
     kernel_mode = sys.argv[9] if len(sys.argv) > 9 and sys.argv[9] != '' else 'euclidean'
     # Anything further is handed to ros2 launch as is, e.g. latch_occupied:=false c:=0.0
     extra_launch_args = sys.argv[10:]
+    world_file = next((a.split(':=')[1] for a in extra_launch_args
+                       if a.startswith('world:=')), 'usar_world.sdf')
 
     pkg_share = get_package_share_directory('usar_sim')
     with open(os.path.join(pkg_share, 'config', 'victims.yaml')) as f:
@@ -291,7 +293,7 @@ def main():
     staging_y = sum(p['y'] for p in poses.values()) / len(poses)
 
     true_grid, true_ox, true_oy = gtm.load_true_grid(
-        os.path.join(pkg_share, 'worlds', 'usar_world.sdf'), TRUE_MAP_RES, WORLD_SIZE_M)
+        os.path.join(pkg_share, 'worlds', world_file), TRUE_MAP_RES, WORLD_SIZE_M)
     reachable_cells = gtm.flood_fill_reachable(
         true_grid, staging_x, staging_y, true_ox, true_oy, TRUE_MAP_RES, ROBOT_RADIUS_M)
 
